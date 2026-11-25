@@ -11,7 +11,7 @@ export const PRIMARY: Record<string, string[]> = {
 /** Order of the "Plus" page (the app's order). */
 export const MORE_ORDER: Record<string, string[]> = {
   ROLE_STUDENT: ["subjects", "attendance", "certificates", "elimination", "exams", "grades", "internship", "requests", "notifications", "profile"],
-  ROLE_PROFESSOR: ["subjects", "classes", "tasks", "internships", "exams", "delegated/grades", "delegated/timetable", "requests", "notifications", "profile"],
+  ROLE_PROFESSOR: ["assistant", "subjects", "classes", "tasks", "internships", "exams", "delegated/grades", "delegated/timetable", "requests", "notifications", "profile"],
   ROLE_ADMIN_AGENT: ["tasks", "professors", "students", "classes", "subjects", "enrollments", "internships", "grades", "exams", "agents", "elimination", "certificates", "knowledge", "absences", "notifications", "profile"],
   ROLE_PLATFORM_ADMIN: ["roles", "permissions", "user-rights", "settings", "mail", "profile"],
 };
