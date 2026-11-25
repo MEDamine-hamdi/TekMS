@@ -39,7 +39,7 @@ public class BrevoClient {
 
     public BrevoClient(@Value("${app.mail.brevo-api-key:}") String apiKey,
                        @Value("${app.mail.sender-email:}") String senderEmail,
-                       @Value("${app.mail.sender-name:EduNex}") String senderName) {
+                       @Value("${app.mail.sender-name:TekMS}") String senderName) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.senderEmail = senderEmail == null ? "" : senderEmail.trim();
         this.senderName = senderName;

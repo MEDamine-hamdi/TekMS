@@ -23,7 +23,7 @@ import java.time.LocalTime;
 import java.util.*;
 
 /**
- * Fills a separate "DEMO" university with realistic data so clients can test EduNex.
+ * Fills a separate "DEMO" university with realistic data so clients can test TekMS.
  *
  * <p>Only runs with the Spring profile {@code demo}. It never touches the other universities:
  * everything is created inside the DEMO tenant. If the DEMO university already exists nothing happens,
@@ -415,7 +415,7 @@ public class DemoDataSeeder {
 
         // ---- announcements
         AdministrationAgent author = agentList.get(0);
-        announcements.save(announcement("Bienvenue sur EduNex",
+        announcements.save(announcement("Bienvenue sur TekMS",
                 "Chers étudiants, chers enseignants, bienvenue sur la plateforme de l'université. Retrouvez ici vos emplois du temps, notes, cours et demandes administratives.",
                 TargetAudience.ALL, null, author));
         announcements.save(announcement("Stages de fin d'études : dépôt des sujets",

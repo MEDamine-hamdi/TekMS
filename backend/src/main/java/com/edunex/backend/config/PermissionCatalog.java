@@ -23,7 +23,7 @@ public final class PermissionCatalog {
             new Entry("CERTIFICATES_MANAGE", "Vérifier les certificats médicaux et planifier les rattrapages", List.of("ROLE_ADMIN_AGENT")),
             new Entry("TASKS_MANAGE", "Attribuer des tâches aux professeurs permanents", List.of("ROLE_ADMIN_AGENT")),
             new Entry("ATTENDANCE_MARK", "Faire l'appel et consulter les présences de ses matières", List.of("ROLE_PROFESSOR")),
-            new Entry("AI_ASSISTANT_USE", "Utiliser l'assistant IA EduNex", List.of("ROLE_STUDENT"))
+            new Entry("AI_ASSISTANT_USE", "Utiliser l'assistant IA TekMS", List.of("ROLE_STUDENT"))
     );
 
     private PermissionCatalog() {
