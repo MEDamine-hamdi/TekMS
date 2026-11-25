@@ -16,6 +16,7 @@ const nav: NavItem[] = [
   { href: "/admin/announcements", label: "Annonces" },
   { href: "/admin/tasks", label: "Tâches" },
   { href: "/admin/exams", label: "Examens et surveillance" },
+  { href: "/admin/exam-requests", label: "Demandes de surveillance" },
   { href: "/admin/elimination", label: "Éliminations" },
   { href: "/admin/messages", label: "Messagerie" },
   { href: "/admin/knowledge", label: "Base de connaissances" },

@@ -19,6 +19,7 @@ import java.util.List;
 public class ExamProfessorController {
 
     private final ExamService service;
+    private final com.edunex.backend.service.SupervisionRequestService requests;
 
     @GetMapping("/kind")
     public ExamDto.MyKind kind(Authentication auth) {
@@ -39,12 +40,12 @@ public class ExamProfessorController {
 
     @PostMapping("/{id}/volunteer")
     public ExamDto.ExamItem volunteer(@PathVariable Long id, Authentication auth) {
-        return service.volunteer(auth.getName(), id);
+        return requests.request(auth.getName(), id);
     }
 
     @DeleteMapping("/{id}/volunteer")
     public ResponseEntity<Void> withdraw(@PathVariable Long id, Authentication auth) {
-        service.withdraw(auth.getName(), id);
+        requests.withdraw(auth.getName(), id);
         return ResponseEntity.noContent().build();
     }
 

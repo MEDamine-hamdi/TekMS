@@ -20,7 +20,10 @@ export type ExamItem = {
 export type EventRow = { id: number; examId: number | null; exam: string | null; professorId: number; professor: string; action: string; actor: string | null; reason: string | null; at: string };
 
 export const ACTION_LABEL: Record<string, string> = {
-  VOLUNTEERED: "S'est porté volontaire",
+  VOLUNTEERED: "Surveillance confirmée (choisie par le professeur)",
+  REQUESTED: "A demandé à surveiller",
+  REQUEST_CANCELLED: "A annulé sa demande",
+  REQUEST_REJECTED: "Demande refusée",
   ASSIGNED: "Affecté par l'administration",
   WITHDRAWN: "S'est désisté",
   REMOVED: "Retiré par l'administration",

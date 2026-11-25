@@ -459,6 +459,44 @@ public class ExamService {
         return e;
     }
 
+    @Transactional(readOnly = true)
+    public ExamItem itemOf(Long examId) {
+        return items(List.of(exam(examId)), false).get(0);
+    }
+
+    /** Is a vacataire allowed to ask for this exam right now? Same rules as a direct choice. */
+    @Transactional(readOnly = true)
+    public void checkRequestAllowed(String email, Long examId) {
+        Professor p = professor(email);
+        if (!"VACATAIRE".equals(kindOf(p.getId()))) {
+            throw new AccessDeniedException("Only part-time professors (vacataires) choose the exams they supervise");
+        }
+        Exam e = openExam(examId);
+        if (LocalDateTime.now().isAfter(start(e).minusHours(signupHours))) {
+            throw new ConflictException("Registration closes " + signupHours + " hours before the exam");
+        }
+        String hard = hardBlocker(e, p);
+        if (hard != null) {
+            throw new ConflictException(hard);
+        }
+        String lesson = lessonConflict(e, p);
+        if (lesson != null) {
+            throw new ConflictException(lesson);
+        }
+    }
+
+    /** The agent accepts the request of a vacataire: the supervision is confirmed (all the checks run again). */
+    @Transactional
+    public ExamItem confirmVolunteer(Long examId, Long professorId, String agentEmail) {
+        Exam e = openExam(examId);
+        Professor p = professors.findById(professorId).orElseThrow(() -> new ResourceNotFoundException("Professor not found"));
+        if (!"VACATAIRE".equals(kindOf(professorId))) {
+            throw new BadRequestException("Only part-time professors (vacataires) request supervisions");
+        }
+        join(e, p, "VOLUNTEER", actorName(agentEmail), true);
+        return items(List.of(e), true).get(0);
+    }
+
     private Exam exam(Long id) {
         return exams.findById(id).orElseThrow(() -> new ResourceNotFoundException("Exam not found"));
     }
