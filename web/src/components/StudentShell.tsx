@@ -14,6 +14,7 @@ const nav: NavItem[] = [
   { href: "/student/grades", label: "Notes" },
   { href: "/student/assistant", label: "Assistant EduNex AI" },
   { href: "/student/requests", label: "Demandes de documents" },
+  { href: "/student/internship-documents", label: "Documents de stage" },
   { href: "/student/internship", label: "Mon stage" },
   { href: "/student/messages", label: "Messagerie" },
   { href: "/student/exams", label: "Mes examens" },
