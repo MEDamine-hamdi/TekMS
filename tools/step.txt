@@ -3,6 +3,24 @@ $global:Root = "C:\Users\KIWI\Documents\EduNex"
 Set-Location $global:Root
 $global:Utf8 = New-Object System.Text.UTF8Encoding($false)
 $global:Patches = New-Object System.Collections.ArrayList
+$global:NativeOutput = @()
+
+# Runs a program and captures everything it prints (also on the error channel) without PowerShell treating it as an error.
+function Invoke-Native([string]$exe, [string[]]$arguments = @(), [string]$dir = "") {
+  if ($dir -eq "") { $dir = $global:Root }
+  Push-Location $dir
+  $old = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try {
+    $out = & $exe @arguments 2>&1 | ForEach-Object { "$_" }
+    $code = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $old
+    Pop-Location
+  }
+  $global:NativeOutput = @($out)
+  return $code
+}
 
 function W([string]$path, [string]$content) {
   $full = Join-Path $global:Root $path
@@ -34,20 +52,25 @@ function Apply-Patches {
 }
 
 function Get-TscCount {
-  Push-Location (Join-Path $global:Root "web")
-  try {
-    $out = (& cmd /c "npx tsc --noEmit 2>&1") | Out-String
-    return @(($out -split "`n") | Where-Object { $_ -match "error TS" }).Count
-  } finally { Pop-Location }
+  Invoke-Native "npx.cmd" @("tsc", "--noEmit") (Join-Path $global:Root "web") | Out-Null
+  return @($global:NativeOutput | Where-Object { $_ -match "error TS" }).Count
 }
 
 function Test-Backend {
-  Push-Location (Join-Path $global:Root "backend")
-  try { & cmd /c ".\mvnw.cmd -q -DskipTests compile"; return ($LASTEXITCODE -eq 0) }
-  finally { Pop-Location }
+  $code = Invoke-Native (Join-Path $global:Root "backend\mvnw.cmd") @("-q", "-DskipTests", "compile") (Join-Path $global:Root "backend")
+  if ($code -ne 0) { $global:NativeOutput | Select-Object -Last 60 | ForEach-Object { Write-Host $_ }; return $false }
+  return $true
 }
 
-# starts the backend once on a spare port and checks that it really boots (used by the biggest steps only)
+function Test-BackendTests([string]$names = "") {
+  $mvnArgs = @("-q", "test")
+  if ($names -ne "") { $mvnArgs += "-Dtest=$names"; $mvnArgs += "-Dsurefire.failIfNoSpecifiedTests=false"; $mvnArgs += "-DfailIfNoTests=false" }
+  $code = Invoke-Native (Join-Path $global:Root "backend\mvnw.cmd") $mvnArgs (Join-Path $global:Root "backend")
+  if ($code -ne 0) { $global:NativeOutput | Select-Object -Last 60 | ForEach-Object { Write-Host $_ }; return $false }
+  return $true
+}
+
+# starts the backend once on a spare port and checks that it really boots
 function Test-Boot {
   $log = Join-Path $env:TEMP "edunex-boot.log"
   Remove-Item $log, "$log.err" -ErrorAction SilentlyContinue
@@ -78,23 +101,38 @@ function Test-Boot {
 }
 
 function Start-Step([string]$name) {
-  $dirty = git status --porcelain -- backend web
-  if ($dirty) { Write-Host "Unsaved changes found. Paste STEP 0B first." -ForegroundColor Red; return $false }
+  Set-Location $global:Root
+  Invoke-Native "git" @("status", "--porcelain", "--", "backend", "web") | Out-Null
+  $dirty = @($global:NativeOutput | Where-Object { $_.Trim() -ne "" })
+  if ($dirty.Count -gt 0) { Write-Host "Unsaved changes found. Paste STEP 0C first." -ForegroundColor Red; return $false }
   Write-Host "== $name ==" -ForegroundColor Cyan
   return $true
 }
 
 function Undo-Step {
-  git checkout HEAD -- backend web 2>$null
-  git clean -fd -- backend web | Out-Null
+  Set-Location $global:Root
+  Invoke-Native "git" @("reset", "-q", "HEAD", "--", "backend", "web") | Out-Null
+  Invoke-Native "git" @("checkout", "HEAD", "--", "backend", "web") | Out-Null
+  Invoke-Native "git" @("clean", "-fd", "--", "backend", "web") | Out-Null
   Write-Host "ROLLED BACK: the project is exactly as it was before this step." -ForegroundColor Yellow
 }
 
+function Save-Commit([string]$message) {
+  Set-Location $global:Root
+  foreach ($path in "backend", "web", "tools", "docs") {
+    if (Test-Path -LiteralPath (Join-Path $global:Root $path)) { Invoke-Native "git" @("add", $path) | Out-Null }
+  }
+  $msgFile = Join-Path $env:TEMP "tekms-commit.txt"
+  [System.IO.File]::WriteAllText($msgFile, $message, $global:Utf8)
+  $code = Invoke-Native "git" @("commit", "-F", $msgFile)
+  if ($code -ne 0) { Write-Host "Nothing new to save (or the save failed):"; $global:NativeOutput | Select-Object -Last 5 | ForEach-Object { Write-Host $_ } }
+}
+
 function Finish-Step([string]$message, [bool]$backend, [bool]$web, [int]$baseTsc, [bool]$boot = $false) {
+  Set-Location $global:Root
   if ($backend) { if (-not (Test-Backend)) { throw "the backend does not compile (see the errors above)" } }
   if ($web) { $now = Get-TscCount; if ($now -gt $baseTsc) { throw "the web app has $($now - $baseTsc) new TypeScript error(s)" } }
   if ($boot) { Write-Host "Starting the backend once on a spare port to check that it boots..."; if (-not (Test-Boot)) { throw "the backend does not boot (see the log above)" } }
-  git add backend web tools | Out-Null
-  git commit -m $message | Out-Null
+  Save-Commit $message
   Write-Host "DONE and saved locally: $message" -ForegroundColor Green
 }
