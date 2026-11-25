@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 export const metadata: Metadata = {
-  title: "EduNex | Plateforme universitaire intelligente",
+  title: "TekMS | Plateforme universitaire intelligente",
   description: "Votre université, dans un seul espace.",
 };
 

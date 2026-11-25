@@ -15,6 +15,7 @@ import '../../core/widgets/common.dart';
 import '../admin/admin_pages.dart';
 import '../admin/admin_pages2.dart';
 import '../assistant/assistant_page.dart';
+import '../certificates/certificates_pages.dart';
 import '../elimination/elimination_pages.dart';
 import '../exams/exams_pages.dart';
 import '../internships/internships_pages.dart';
@@ -24,6 +25,7 @@ import '../platform/universities_page.dart';
 import '../platform/user_rights_page.dart';
 import '../professor/delegated_pages.dart';
 import '../professor/professor_pages.dart';
+import '../staff/staff_pages.dart';
 import '../shared/notifications_page.dart';
 import '../shared/profile_page.dart';
 import '../shared/requests_page.dart';
@@ -54,8 +56,10 @@ List<NavDest> destinationsFor(String role) {
         NavDest('Absences', Icons.event_busy_outlined, () => const StudentAttendancePage()),
         NavDest("Seuil d'absences", Icons.report_gmailerrorred_outlined, () => const StudentEliminationPage()),
         NavDest('Mes examens', Icons.fact_check_outlined, () => const StudentExamsPage()),
+        NavDest('Certificats médicaux', Icons.medical_information_outlined, () => const StudentCertificatesPage()),
         NavDest('Notes', Icons.grade_outlined, () => const StudentGradesPage()),
         NavDest('Mon stage', Icons.work_outline, () => const InternshipsMinePage()),
+        NavDest('Documents de stage', Icons.upload_file_outlined, () => const StudentInternshipDocsPage()),
         NavDest('Demandes de documents', Icons.description_outlined, () => const RequestsPage()),
         notifications,
         profile,
@@ -68,6 +72,8 @@ List<NavDest> destinationsFor(String role) {
         NavDest('Emploi du temps', Icons.calendar_month_outlined, () => const WeekTimetablePage(role: 'professor')),
         NavDest('Mes matières', Icons.category_outlined, () => const ProfessorSubjectsPage()),
         NavDest('Mes classes', Icons.groups_outlined, () => const ProfessorClassesPage()),
+        NavDest('Assistant IA', Icons.auto_awesome_outlined, () => const TeacherAssistantPage()),
+        NavDest('Mes tâches', Icons.assignment_outlined, () => const ProfessorTasksPage()),
         NavDest('Stages et soutenances', Icons.work_outline, () => const InternshipsMinePage()),
         NavDest('Surveillance des examens', Icons.visibility_outlined, () => const ProfessorExamsPage()),
         NavDest('Saisie des notes', Icons.edit_note_outlined, () => const DelegatedGradesPage(), requires: 'GRADES_MANAGE'),
@@ -88,10 +94,13 @@ List<NavDest> destinationsFor(String role) {
         NavDest('Matières', Icons.category_outlined, () => const AdminSubjectsPage()),
         NavDest('Inscriptions', Icons.how_to_reg_outlined, () => const AdminEnrollmentsPage()),
         NavDest('Stages et soutenances', Icons.work_outline, () => const AdminInternshipsPage()),
+        NavDest('Documents de stage', Icons.upload_file_outlined, () => const AdminInternshipDocsPage(), requires: 'INTERNSHIPS_MANAGE'),
+        NavDest('Tâches', Icons.assignment_outlined, () => const AdminTasksPage(), requires: 'TASKS_MANAGE'),
         NavDest('Notes', Icons.grade_outlined, () => const AdminGradesPage()),
         NavDest('Examens et surveillance', Icons.event_note_outlined, () => const AdminExamsPage(), requires: 'EXAMS_MANAGE'),
         NavDest('Administrateurs', Icons.admin_panel_settings_outlined, () => const UniversityAdminsPage(), requires: 'ACCOUNTS_MANAGE'),
         NavDest('Éliminations', Icons.person_remove_outlined, () => const AdminEliminationPage(), requires: 'ELIMINATION_MANAGE'),
+        NavDest('Certificats médicaux', Icons.medical_information_outlined, () => const AdminCertificatesPage(), requires: 'CERTIFICATES_MANAGE'),
         NavDest('Base de connaissances', Icons.psychology_outlined, () => const AdminKnowledgePage()),
         NavDest('Absences des enseignants', Icons.person_off_outlined, () => const AdminAbsencesPage()),
         notifications,
@@ -165,7 +174,7 @@ class _RoleShellState extends State<RoleShell> {
         final n = (r['unread'] as num?)?.toInt() ?? 0;
         if (mounted) setState(() => msgUnread = n);
         if (_prevMsg != null && n > _prevMsg!) {
-          await NotificationService.show(1000000, 'EduNex', tr('Vous avez un nouveau message'));
+          await NotificationService.show(1000000, 'TekMS', tr('Vous avez un nouveau message'));
         }
         _prevMsg = n;
       } catch (_) {}
@@ -187,7 +196,7 @@ class _RoleShellState extends State<RoleShell> {
       if (last != null) {
         final fresh = list.where((n) => n.id > last && !n.read).toList()..sort((a, b) => a.id.compareTo(b.id));
         for (final n in fresh.take(5)) {
-          await NotificationService.show(n.id, 'EduNex', n.message);
+          await NotificationService.show(n.id, 'TekMS', n.message);
         }
       }
       if (last == null || maxId > last) await prefs.setInt(key, maxId);

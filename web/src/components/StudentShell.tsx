@@ -12,7 +12,7 @@ const nav: NavItem[] = [
   { href: "/student/certificates", label: "Certificats médicaux" },
   { href: "/student/elimination", label: "Seuil d'absences" },
   { href: "/student/grades", label: "Notes" },
-  { href: "/student/assistant", label: "Assistant EduNex AI" },
+  { href: "/student/assistant", label: "Assistant TekMS AI" },
   { href: "/student/requests", label: "Demandes de documents" },
   { href: "/student/internship-documents", label: "Documents de stage" },
   { href: "/student/internship", label: "Mon stage" },

@@ -89,6 +89,7 @@ class ApiClient {
     String path, {
     String method = 'POST',
     Map<String, String> fields = const {},
+    Map<String, List<String>> repeated = const {},
     Map<String, Object> jsonParts = const {},
     List<UploadFile> files = const [],
   }) {
@@ -96,6 +97,12 @@ class ApiClient {
       final req = http.MultipartRequest(method, _uri(path));
       req.headers.addAll(_headers(json: false));
       req.fields.addAll(fields);
+      // Repeated form fields (e.g. examIds) are sent as separate parts with the same name.
+      repeated.forEach((name, values) {
+        for (final v in values) {
+          req.files.add(http.MultipartFile.fromString(name, v));
+        }
+      });
       jsonParts.forEach((name, value) {
         req.files.add(http.MultipartFile.fromString(name, jsonEncode(value),
             contentType: MediaType('application', 'json')));

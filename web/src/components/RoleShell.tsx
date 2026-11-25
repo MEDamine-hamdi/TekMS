@@ -173,7 +173,7 @@ export function RoleShell({ allowedRole, badge, badgeClass, nav, children }: Pro
     .sort((a, b) => b.item.href.length - a.item.href.length)[0];
   const isHome = primaryIdx >= 0 && primary[primaryIdx].key === "dashboard";
   const titleShown = onMore || isMessages || !!exact;
-  const title = onMore ? "Plus" : isMessages ? "Messagerie" : exact ? appLabel(role, exact.key, exact.item.label) : longest ? appLabel(role, longest.key, longest.item.label) : "EduNex";
+  const title = onMore ? "Plus" : isMessages ? "Messagerie" : exact ? appLabel(role, exact.key, exact.item.label) : longest ? appLabel(role, longest.key, longest.item.label) : "TekMS";
   const showBack = !showBottomNav;
   const goBack = () => {
     if (window.history.length > 1) router.back();

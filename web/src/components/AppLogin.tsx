@@ -80,7 +80,7 @@ export function AppLogin() {
         </div>
         <form onSubmit={submit} noValidate className="mt-6 rounded-2xl border border-slate-200 bg-white p-[22px]">
           <h1 className="text-2xl font-black text-slate-900">Connexion</h1>
-          <p className="mb-5 mt-1 text-slate-500">Accédez à votre espace EduNex</p>
+          <p className="mb-5 mt-1 text-slate-500">Accédez à votre espace TekMS</p>
           <div className="space-y-3">
             <Outlined id="app-email" label="Adresse e-mail" icon={MailIcon} type="email" value={email} onChange={setEmail} autoComplete="username" />
             <Outlined

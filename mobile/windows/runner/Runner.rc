@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.edunex" "\0"
-            VALUE "FileDescription", "EduNex" "\0"
+            VALUE "FileDescription", "TekMS" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "edunex_mobile" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.edunex. All rights reserved." "\0"
             VALUE "OriginalFilename", "edunex_mobile.exe" "\0"
-            VALUE "ProductName", "EduNex" "\0"
+            VALUE "ProductName", "TekMS" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

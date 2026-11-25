@@ -11,7 +11,7 @@ const Map<String, List<String>> kWebDict = {
   'Présences': ['Attendance', 'الحضور'],
   'Notes': ['Grades', 'الأعداد'],
   'Mes notes': ['My grades', 'أعدادي'],
-  'Assistant EduNex AI': ['EduNex AI assistant', 'مساعد EduNex الذكي'],
+  'Assistant TekMS AI': ['TekMS AI assistant', 'مساعد TekMS الذكي'],
   'Assistant de l\'institut': ['Institute assistant', 'مساعد المعهد'],
   'Assistant IA': ['AI assistant', 'المساعد الذكي'],
   'Notifications': ['Notifications', 'الإشعارات'],

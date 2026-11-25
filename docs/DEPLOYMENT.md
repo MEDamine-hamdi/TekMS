@@ -1,4 +1,4 @@
-# EduNex / TekMS: deployment and operations runbook
+# TekMS: deployment and operations runbook
 
 ## How the pieces fit
 
@@ -59,6 +59,6 @@ Web app (Vercel): `BACKEND_URL` = backend address (https, no trailing slash, no 
 
 ## Good to know
 
-* Student numbers, employee numbers, subject codes and class names are unique across the whole platform, not per university. Use a prefix per university (for example `USFAX-2026-001`).
+* E-mail addresses and employee numbers are unique across the whole platform: give employee numbers a prefix per university (for example `USFAX-E001`). Subject codes and student numbers are handled per university.
 * Messaging refreshes by polling (every 2 seconds in an open conversation), so it works behind any proxy.
 * Each university only sees its own data; the platform administrator sees everything.
