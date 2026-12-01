@@ -70,36 +70,56 @@ function Test-BackendTests([string]$names = "") {
   return $true
 }
 
+function Read-Shared([string]$path) {
+  try {
+    $fs = [System.IO.File]::Open($path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+    $sr = New-Object System.IO.StreamReader($fs)
+    $text = $sr.ReadToEnd()
+    $sr.Close()
+    return $text
+  } catch { return "" }
+}
+
+function Stop-SparePort {
+  try {
+    Get-NetTCPConnection -LocalPort 18099 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+  } catch { }
+}
+
 # starts the backend once on a spare port and checks that it really boots
 function Test-Boot {
   $log = Join-Path $env:TEMP "edunex-boot.log"
+  $keep = Join-Path $env:TEMP "tekms-boot-last.log"
   Remove-Item $log, "$log.err" -ErrorAction SilentlyContinue
+  Stop-SparePort
   $env:SERVER_PORT = "18099"
+  $ok = $false
+  $p = $null
   try {
     $p = Start-Process -FilePath "cmd.exe" -ArgumentList "/c mvnw.cmd -q -DskipTests spring-boot:run" -WorkingDirectory (Join-Path $global:Root "backend") -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru -WindowStyle Hidden
-    $ok = $false
     $deadline = (Get-Date).AddSeconds(300)
     while ((Get-Date) -lt $deadline -and -not $p.HasExited) {
       Start-Sleep -Seconds 3
-      $text = ""
-      try {
-        $fs = [System.IO.File]::Open($log, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
-        $sr = New-Object System.IO.StreamReader($fs)
-        $text = $sr.ReadToEnd()
-        $sr.Close()
-      } catch { }
+      $text = Read-Shared $log
       if ($text -match "Started \w+ in ") { Start-Sleep -Seconds 15; $ok = (-not $p.HasExited); break }
     }
-    & taskkill /PID $p.Id /T /F 2>&1 | Out-Null
+  } finally {
+    if ($p) { Invoke-Native "taskkill" @("/PID", "$($p.Id)", "/T", "/F") | Out-Null }
+    Remove-Item Env:SERVER_PORT -ErrorAction SilentlyContinue
+    Stop-SparePort
     if (-not $ok) {
-      Write-Host "---- last lines of the boot log ----" -ForegroundColor Yellow
-      try { Get-Content $log -Tail 40 } catch { }
-      try { Get-Content "$log.err" -Tail 15 } catch { }
+      $all = @()
+      foreach ($f in $log, "$log.err") { if (Test-Path -LiteralPath $f) { $all += @(Get-Content -LiteralPath $f -ErrorAction SilentlyContinue) } }
+      Set-Content -LiteralPath $keep -Value $all -Encoding UTF8
+      Write-Host "---- why the backend did not boot ----" -ForegroundColor Yellow
+      @($all | Where-Object { $_ -match "APPLICATION FAILED|Description:|Action:|Caused by:|Exception|SELF-CHECK|Port \d+ was already" } | Select-Object -Last 14) | ForEach-Object { Write-Host $_ }
+      Write-Host "---- last lines ----" -ForegroundColor Yellow
+      @($all | Select-Object -Last 25) | ForEach-Object { Write-Host $_ }
+      Write-Host "Full log saved in: $keep" -ForegroundColor Yellow
     }
-    return $ok
-  } finally { Remove-Item Env:SERVER_PORT -ErrorAction SilentlyContinue }
+  }
+  return $ok
 }
-
 function Start-Step([string]$name) {
   Set-Location $global:Root
   Invoke-Native "git" @("status", "--porcelain", "--", "backend", "web") | Out-Null
