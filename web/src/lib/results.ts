@@ -27,7 +27,7 @@ export const VERDICT: Record<string, { label: string; cls: string }> = {
   COMPLETE: { label: "Complète", cls: "bg-emerald-100 text-emerald-700" },
 };
 export const TYPE_LABEL: Record<string, string> = { EXAM: "Examen", QUIZ: "Quiz", ASSIGNMENT: "Devoir", PROJECT: "Projet", PRACTICAL: "TP", RETAKE: "Rattrapage" };
-export const ACTION_LABEL: Record<string, string> = { CALCULATED: "Calcul", SUBMITTED: "Soumis à la délibération", APPROVED: "Approuvé", REJECTED: "Refusé", PUBLISHED: "Publié", REOPENED: "Rouvert" };
+export const ACTION_LABEL: Record<string, string> = { CALCULATED: "Calcul", SUBMITTED: "Soumis à la délibération", APPROVED: "Approuvé", REJECTED: "Refusé", PUBLISHED: "Publié", REOPENED: "Rouvert", RETAKE_SUBMITTED: "Rattrapage soumis à la délibération", RETAKE_APPROVED: "Rattrapage approuvé", RETAKE_REJECTED: "Rattrapage refusé", RETAKE_CLOSED: "Rattrapage clôturé", RETAKE_RESULTS_PUBLISHED: "Rattrapage publié", RETAKE_REOPENED: "Rattrapage rouvert", RETAKE_LIST_GENERATED: "Liste de rattrapage générée", RETAKE_SCHEDULE_PUBLISHED: "Calendrier de rattrapage publié", RETAKE_GRADE_CORRECTED: "Note de rattrapage corrigée", SESSION_CREATED: "Session créée" };
 
 export const num = (v: number | null | undefined, d = 2) => (v === null || v === undefined ? "-" : v.toFixed(d));
 export const stamp = (iso: string) => new Date(iso).toLocaleString(undefined, { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });

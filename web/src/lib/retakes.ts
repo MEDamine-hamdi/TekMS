@@ -25,6 +25,8 @@ export const SESSION_STATUS: Record<string, { label: string; cls: string }> = {
   DRAFT: { label: "Brouillon", cls: "bg-slate-200 text-slate-700" },
   SCHEDULED: { label: "Calendrier publié", cls: "bg-blue-100 text-blue-700" },
   COMPLETED: { label: "Clôturée", cls: "bg-violet-100 text-violet-700" },
+  PENDING_DELIBERATION: { label: "En délibération", cls: "bg-amber-100 text-amber-800" },
+  APPROVED: { label: "Approuvée", cls: "bg-violet-100 text-violet-700" },
   PUBLISHED: { label: "Résultats publiés", cls: "bg-emerald-100 text-emerald-700" },
 };
 export const GRADE_STATUS: Record<string, { label: string; cls: string }> = {

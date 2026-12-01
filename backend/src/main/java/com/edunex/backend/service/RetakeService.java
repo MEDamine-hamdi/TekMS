@@ -423,7 +423,7 @@ public class RetakeService {
     @Transactional
     public RetakeDto.SessionDetail publishResults(Long id, String actor) {
         ExamSession s = session(id);
-        requireStatus(s, "COMPLETED");
+        requireStatus(s, "APPROVED");
         s.setStatus("PUBLISHED");
         s.setResultsPublishedAt(LocalDateTime.now());
         Set<Long> told = new HashSet<>();
@@ -440,7 +440,8 @@ public class RetakeService {
     @Transactional
     public RetakeDto.SessionDetail reopen(Long id, String actor, String reason) {
         ExamSession s = session(id);
-        requireStatus(s, "COMPLETED", "PUBLISHED");
+        requireStatus(s, "COMPLETED", "PENDING_DELIBERATION", "APPROVED", "PUBLISHED");
+        AnnualGuard.assertNotLocked(s.getClassId());
         sessionResults.deleteBySessionId(id);
         for (RetakeEntry e : entries.findBySessionId(id)) {
             e.setFinalGrade(null);
@@ -727,6 +728,33 @@ public class RetakeService {
     }
 
     // ====================================================== helpers
+
+    @Transactional
+    public RetakeDto.SessionDetail submitResults(Long id, String actor) {
+        ExamSession s = session(id);
+        requireStatus(s, "COMPLETED");
+        s.setStatus("PENDING_DELIBERATION");
+        audit.record(s.getClassId(), s.getSemester(), "RETAKE_SUBMITTED", actorName(actor), s.getName());
+        return detail(id);
+    }
+
+    @Transactional
+    public RetakeDto.SessionDetail approveResults(Long id, String actor) {
+        ExamSession s = session(id);
+        requireStatus(s, "PENDING_DELIBERATION");
+        s.setStatus("APPROVED");
+        audit.record(s.getClassId(), s.getSemester(), "RETAKE_APPROVED", actorName(actor), s.getName());
+        return detail(id);
+    }
+
+    @Transactional
+    public RetakeDto.SessionDetail rejectResults(Long id, String actor, String reason) {
+        ExamSession s = session(id);
+        requireStatus(s, "PENDING_DELIBERATION");
+        s.setStatus("COMPLETED");
+        audit.record(s.getClassId(), s.getSemester(), "RETAKE_REJECTED", actorName(actor), s.getName() + " : " + reason.trim());
+        return detail(id);
+    }
 
     private Double originalComponent(Map<Long, List<Grade>> cache, Long studentId, Long subjectId, String component, Double fallback) {
         List<Grade> all = cache.computeIfAbsent(subjectId, gradeRepository::findBySubjectId);

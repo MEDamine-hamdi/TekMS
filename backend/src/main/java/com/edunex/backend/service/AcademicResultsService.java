@@ -236,6 +236,7 @@ public class AcademicResultsService {
         if (!"APPROVED".equals(cr.getStatus()) && !"PUBLISHED".equals(cr.getStatus())) {
             throw new ConflictException("Only approved or published results can be reopened");
         }
+        AnnualGuard.assertNotLocked(classId);
         String was = cr.getStatus();
         cr.setStatus("CALCULATED");
         cr.setNote("Rouvert : " + reason.trim());
@@ -270,7 +271,7 @@ public class AcademicResultsService {
             SemesterResult s1 = e.getValue().get("S1");
             SemesterResult s2 = e.getValue().get("S2");
             out.add(new AcademicResultsDto.StudentYear(c.getId(), c.getName(), c.getAcademicYear(), s1, s2,
-                    s1 != null && s2 != null ? AcademicCalculator.annual(s1, s2, rules) : null));
+                    null));
         }
         out.sort(Comparator.comparing(AcademicResultsDto.StudentYear::academicYear).reversed());
         return out;
