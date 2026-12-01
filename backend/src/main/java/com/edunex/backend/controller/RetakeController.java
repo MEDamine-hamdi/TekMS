@@ -164,7 +164,7 @@ public class RetakeController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/api/student/retakes")
+    @GetMapping("/api/student/retake-sessions")
     @PreAuthorize("hasRole('STUDENT')")
     public RetakeDto.StudentRetakes mine(Authentication auth) {
         return service.mine(auth.getName());

@@ -13,7 +13,7 @@ export default function StudentRetakesPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch<StudentRetakes>("/api/student/retakes").then(setData).catch((e) => e instanceof ApiError && e.status !== 401 && setError(e.message));
+    apiFetch<StudentRetakes>("/api/student/retake-sessions").then(setData).catch((e) => e instanceof ApiError && e.status !== 401 && setError(e.message));
   }, []);
 
   const none = data && data.eligible.length === 0 && data.sessions.length === 0;
