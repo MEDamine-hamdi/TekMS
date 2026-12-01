@@ -15,6 +15,7 @@ const nav: NavItem[] = [
   { href: "/admin/academic/results", label: "Résultats et délibération" },
   { href: "/admin/academic/retakes", label: "Rattrapage" },
   { href: "/admin/academic/annual", label: "Résultats annuels" },
+  { href: "/admin/academic/reports", label: "Rapports et relevés" },
   { href: "/admin/academic/baskets", label: "Paniers de matières" },
   { href: "/admin/academic/rules", label: "Règles académiques" },
   { href: "/admin/agents", label: "Administrateurs" },
