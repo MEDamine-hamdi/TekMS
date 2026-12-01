@@ -22,3 +22,10 @@ export async function downloadFromUrl(url: string, fallbackName: string) {
   a.remove();
   URL.revokeObjectURL(objectUrl);
 }
+
+/** Downloads a protected file (PDF) under the given name. */
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  await downloadFromUrl(path, filename);
+}
+
+export const slug = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "document";

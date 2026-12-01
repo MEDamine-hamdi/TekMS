@@ -23,6 +23,7 @@ function Invoke-Native([string]$exe, [string[]]$arguments = @(), [string]$dir = 
 }
 
 function W([string]$path, [string]$content) {
+  if ($global:SkipWrite -and ($global:SkipWrite -contains $path)) { Write-Host "  (kept the existing $path)"; return }
   $full = Join-Path $global:Root $path
   [System.IO.Directory]::CreateDirectory((Split-Path $full)) | Out-Null
   [System.IO.File]::WriteAllText($full, $content, $global:Utf8)
@@ -151,7 +152,7 @@ function Save-Commit([string]$message) {
 function Finish-Step([string]$message, [bool]$backend, [bool]$web, [int]$baseTsc, [bool]$boot = $false) {
   Set-Location $global:Root
   if ($backend) { if (-not (Test-Backend)) { throw "the backend does not compile (see the errors above)" } }
-  if ($web) { $now = Get-TscCount; if ($now -gt $baseTsc) { throw "the web app has $($now - $baseTsc) new TypeScript error(s)" } }
+  if ($web) { $now = Get-TscCount; if ($now -gt $baseTsc) { $global:NativeOutput | Where-Object { $_ -match "error TS" } | Select-Object -First 30 | ForEach-Object { Write-Host $_ -ForegroundColor Yellow }; throw "the web app has $($now - $baseTsc) new TypeScript error(s)" } }
   if ($boot) { Write-Host "Starting the backend once on a spare port to check that it boots..."; if (-not (Test-Boot)) { throw "the backend does not boot (see the log above)" } }
   Save-Commit $message
   Write-Host "DONE and saved locally: $message" -ForegroundColor Green
