@@ -8,6 +8,7 @@ const nav: NavItem[] = [
   { href: "/student/subjects", label: "Mes matières" },
   { href: "/student/courses", label: "Mes cours" },
   { href: "/student/timetable", label: "Emploi du temps" },
+  { href: "/student/results", label: "Mes résultats" },
   { href: "/student/attendance", label: "Absences" },
   { href: "/student/certificates", label: "Certificats médicaux" },
   { href: "/student/elimination", label: "Seuil d'absences" },

@@ -14,6 +14,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @org.hibernate.annotations.Filter(name = "tenantFilter")
+@jakarta.persistence.EntityListeners(com.edunex.backend.service.GradeLockListener.class)
 public class Grade extends com.edunex.backend.tenant.TenantOwned {
 
     @Id
