@@ -392,7 +392,7 @@ public class AcademicResultsService {
         return new Computation(c, rules, students, results);
     }
 
-    private static Rules calcRules(AcademicRules e) {
+    static Rules calcRules(AcademicRules e) {
         return new Rules(e.getGradingScale(), e.getBasketThreshold(), e.getSubjectThreshold(), e.getSemesterThreshold(), e.getAnnualThreshold(),
                 e.getSemesterMethod(), e.getAnnualMethod(), e.getAnnualWeightS1(), e.getAnnualWeightS2(), e.isCompensationBetweenBaskets(),
                 e.getBasketFloor(), e.isCompensationBetweenSemesters(), e.getCreditRule(), e.getMissingGradePolicy(), e.getDecimals());
