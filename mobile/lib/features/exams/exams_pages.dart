@@ -7,7 +7,10 @@ import '../../core/widgets/common.dart';
 
 const examTypes = ['Examen', 'Devoir surveillé', 'Rattrapage', 'Autre'];
 const examActionFr = {
-  'VOLUNTEERED': "S'est porté volontaire",
+  'VOLUNTEERED': 'Surveillance confirmée (choisie par le professeur)',
+  'REQUESTED': 'A demandé à surveiller',
+  'REQUEST_CANCELLED': 'A annulé sa demande',
+  'REQUEST_REJECTED': 'Demande refusée',
   'ASSIGNED': "Affecté par l'administration",
   'WITHDRAWN': "S'est désisté",
   'REMOVED': "Retiré par l'administration",
@@ -197,6 +200,7 @@ class _ProfessorExamsPageState extends State<ProfessorExamsPage> {
   List<JMap> mine = [];
   List<JMap> available = [];
   List<JMap> history = [];
+  List<JMap> requests = [];
   Object? error;
   bool loading = true;
 
@@ -213,7 +217,8 @@ class _ProfessorExamsPageState extends State<ProfessorExamsPage> {
       final m = maps(await api.get('/api/professor/exams/mine'));
       final a = maps(await api.get('/api/professor/exams/available'));
       final h = maps(await api.get('/api/professor/exams/history'));
-      if (mounted) setState(() { kind = str(k['kind']); mine = m; available = a; history = h; loading = false; error = null; });
+      final r = maps(await api.get('/api/professor/exams/requests'));
+      if (mounted) setState(() { kind = str(k['kind']); mine = m; available = a; history = h; requests = r; loading = false; error = null; });
     } catch (e) {
       if (mounted) setState(() { loading = false; error = e; });
     }
@@ -222,10 +227,21 @@ class _ProfessorExamsPageState extends State<ProfessorExamsPage> {
   Future<void> _join(JMap exam) async {
     try {
       await apiOf(context).post('/api/professor/exams/${exam['id']}/volunteer');
-      if (mounted) toast(context, 'Vous surveillerez cet examen. Il apparaît dans votre planning.');
+      if (mounted) toast(context, "Votre demande est envoyée : un agent de l'administration doit la valider. Vous serez prévenu(e) de sa décision.");
       _load();
     } catch (e) {
       if (mounted) toast(context, e is ApiException && e.isForbidden ? 'Seuls les vacataires choisissent leurs examens.' : e.toString(), error: true);
+    }
+  }
+
+  Future<void> _cancelRequest(int examId) async {
+    if (!await confirmDialog(context, 'Annuler la demande', 'Annuler cette demande ?', danger: true, ok: 'Annuler la demande')) return;
+    if (!mounted) return;
+    try {
+      await apiOf(context).delete('/api/professor/exams/$examId/volunteer');
+      _load();
+    } catch (e) {
+      if (mounted) toast(context, e.toString(), error: true);
     }
   }
 
@@ -283,11 +299,12 @@ class _ProfessorExamsPageState extends State<ProfessorExamsPage> {
         title: '${str(e['subjectName']) ?? ''} (${str(e['examType']) ?? ''})',
         detail: maps(e['classes']).map((c) => c['name']).join(', '),
         room: str(e['room']),
-        tag: m['mode'] == 'VOLUNTEER' ? 'Surveillance choisie' : "Surveillance imposée par l'administration",
+        tag: m['mode'] == 'VOLUNTEER' ? 'Surveillance choisie et validée' : "Surveillance imposée par l'administration",
         cancelled: e['status'] == 'CANCELLED',
       ));
     }
     final volunteer = mine.where((m) => m['past'] != true && m['mode'] == 'VOLUNTEER').toList();
+    final recent = requests.where((r) => r['status'] != 'CANCELLED').take(8).toList();
     return ExamPlanView(
       items: items,
       empty: 'Aucune surveillance à venir.',
@@ -312,6 +329,30 @@ class _ProfessorExamsPageState extends State<ProfessorExamsPage> {
                 }),
             ]),
           ),
+        if (recent.isNotEmpty)
+          Panel(
+            title: 'Mes demandes',
+            child: Column(children: [
+              for (final r in recent)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('${str(r['subjectName']) ?? ''} (${str(r['examType']) ?? ''})'),
+                  subtitle: Text('${fmtDate(_day(r['date']))}${(str(r['note']) ?? '').isNotEmpty ? '\nMotif : ${r['note']}' : ''}'),
+                  trailing: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    _reqBadge(str(r['status'])),
+                    if (r['status'] == 'PENDING')
+                      GestureDetector(
+                        onTap: () => _cancelRequest(asInt(r['examId'])!),
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text('Annuler la demande', style: const TextStyle(color: EduColors.red, fontSize: 11)),
+                        ),
+                      ),
+                  ]),
+                ),
+            ]),
+          ),
       ],
     );
   }
@@ -325,9 +366,11 @@ class _ProfessorExamsPageState extends State<ProfessorExamsPage> {
       ]);
     }
     if (available.isEmpty) return ListView(children: const [EmptyState('Aucun examen à surveiller pour le moment.', icon: Icons.event_available_outlined)]);
+    final pending = {for (final r in requests.where((r) => r['status'] == 'PENDING')) asInt(r['examId'])};
     return RefreshIndicator(
       onRefresh: _load,
       child: PageList([
+        Text("Votre demande n'est pas automatique : un agent de l'administration la valide ou la refuse, et vous êtes prévenu(e).", style: TextStyle(color: Theme.of(context).hintColor)),
         for (final a in available)
           Builder(builder: (context) {
             final e = Map<String, dynamic>.from(a['exam'] as Map);
@@ -339,9 +382,15 @@ class _ProfessorExamsPageState extends State<ProfessorExamsPage> {
                 Text('Salle : ${str(e['room']) ?? '—'}'),
                 Text('${maps(e['classes']).map((c) => c['name']).join(', ')} · $sup/${e['needed']} ${tr('surveillants')}', style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12.5)),
                 const SizedBox(height: 8),
-                a['canJoin'] == true
-                    ? FilledButton(onPressed: () => _join(e), child: const Text('Je surveille'))
-                    : Badge2(str(a['blocked']) ?? '', color: EduColors.slate500),
+                pending.contains(asInt(e['id']))
+                    ? Row(children: [
+                        Badge2('En attente de validation', color: EduColors.orange),
+                        const SizedBox(width: 8),
+                        TextButton(onPressed: () => _cancelRequest(asInt(e['id'])!), child: const Text('Annuler la demande', style: TextStyle(color: EduColors.red))),
+                      ])
+                    : a['canJoin'] == true
+                        ? FilledButton(onPressed: () => _join(e), child: const Text('Demander à surveiller'))
+                        : Badge2(str(a['blocked']) ?? '', color: EduColors.slate500),
               ]),
             );
           }),
@@ -372,6 +421,19 @@ class _HistoryList extends StatelessWidget {
         ),
     ]);
   }
+}
+
+const _reqStatus = <String, (String, Color)>{
+  'PENDING': ('En attente de validation', EduColors.orange),
+  'APPROVED': ('Validée', EduColors.emerald),
+  'REJECTED': ('Refusée', EduColors.red),
+  'CANCELLED': ('Annulée', EduColors.slate500),
+  'EXPIRED': ('Expirée', EduColors.slate500),
+};
+
+Widget _reqBadge(String? s) {
+  final e = _reqStatus[s] ?? (s ?? '', EduColors.slate500);
+  return Badge2(e.$1, color: e.$2);
 }
 
 // ======================= Administration (EXAMS_MANAGE) =======================
@@ -673,6 +735,122 @@ class _AdminExamsPageState extends State<AdminExamsPage> {
         ),
       ),
       Expanded(child: _HistoryList(rows: history, showProfessor: true)),
+    ]);
+  }
+}
+
+
+// ============ Administration: supervision requests of vacataires (EXAMS_MANAGE) ============
+class AdminSupervisionRequestsPage extends StatefulWidget {
+  const AdminSupervisionRequestsPage({super.key});
+  @override
+  State<AdminSupervisionRequestsPage> createState() => _AdminSupervisionRequestsPageState();
+}
+
+class _AdminSupervisionRequestsPageState extends State<AdminSupervisionRequestsPage> {
+  Key k = UniqueKey();
+  String filter = 'PENDING';
+
+  String _explain(Object e) {
+    if (e is! ApiException) return e.toString();
+    final m = e.message;
+    if (e.status == 403) return "Vous n'avez pas la permission de gérer les examens.";
+    if (m.contains('tous ses surveillants') || m.contains('Complet')) return 'Cet examen a déjà tous ses surveillants : refusez la demande.';
+    if (m.contains('déjà un autre examen')) return 'Ce professeur surveille déjà un autre examen à ce moment.';
+    if (m.contains('a cours')) return 'Ce professeur a cours sur ce créneau.';
+    if (m.contains('cancelled or already over')) return "L'examen est annulé ou déjà passé.";
+    return m;
+  }
+
+  Future<void> _approve(JMap r) async {
+    try {
+      await apiOf(context).post('/api/admin/exams/requests/${r['id']}/approve');
+      if (mounted) {
+        toast(context, "Demande validée : ${str(r['professorName']) ?? ''} surveillera l'examen et en est informé(e).");
+        setState(() => k = UniqueKey());
+      }
+    } catch (e) {
+      if (mounted) toast(context, _explain(e), error: true);
+    }
+  }
+
+  Future<void> _reject(JMap r) async {
+    final api = apiOf(context);
+    final reason = TextEditingController();
+    final ok = await showFormSheet(
+      context,
+      title: 'Refuser la demande',
+      action: 'Refuser',
+      fields: (_) => [Field(reason, 'Motif du refus (visible par le professeur)', maxLines: 3)],
+      submit: () async {
+        if (reason.text.trim().isEmpty) throw 'Le motif est obligatoire.';
+        try {
+          await api.post('/api/admin/exams/requests/${r['id']}/reject', body: {'reason': reason.text.trim()});
+        } catch (e) {
+          throw _explain(e);
+        }
+      },
+    );
+    if (ok == true && mounted) setState(() => k = UniqueKey());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final api = apiOf(context);
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: Dropdown<String>(
+          label: 'Statut',
+          value: filter,
+          items: const [
+            DropdownMenuItem(value: 'PENDING', child: Text('À valider')),
+            DropdownMenuItem(value: 'APPROVED', child: Text('Validées')),
+            DropdownMenuItem(value: 'REJECTED', child: Text('Refusées')),
+            DropdownMenuItem(value: 'ALL', child: Text('Toutes')),
+          ],
+          onChanged: (v) => setState(() {
+            filter = v ?? 'PENDING';
+            k = UniqueKey();
+          }),
+        ),
+      ),
+      Expanded(
+        child: AsyncBody<List<JMap>>(
+          key: k,
+          load: () async => maps(await api.get('/api/admin/exams/requests', query: {'status': filter})),
+          builder: (context, rows, reload) => PageList([
+            if (rows.isEmpty) const EmptyState('Aucune demande.', icon: Icons.inbox_outlined),
+            for (final r in rows)
+              Panel(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(child: Text('${str(r['professorName']) ?? ''} (vacataire)', style: const TextStyle(fontWeight: FontWeight.w800))),
+                    _reqBadge(str(r['status'])),
+                  ]),
+                  const SizedBox(height: 2),
+                  Text('${str(r['subjectName']) ?? ''} (${str(r['examType']) ?? ''})'),
+                  Text('${_dayName(_day(r['date']) ?? DateTime.now())} ${fmtDate(_day(r['date']))} · ${_hm(r['startTime'])}-${_hm(r['endTime'])}${(str(r['room']) ?? '').isNotEmpty ? ' · salle ${r['room']}' : ''}'),
+                  Text('${r['confirmed']}/${r['needed']} ${tr('surveillants confirmés')} · ${_stamp(r['createdAt'])}', style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)),
+                  if ((str(r['decidedBy']) ?? '').isNotEmpty)
+                    Padding(padding: const EdgeInsets.only(top: 6), child: Text('Décision de ${r['decidedBy']}${(str(r['note']) ?? '').isNotEmpty ? ' : ${r['note']}' : ''}')),
+                  if (r['status'] == 'PENDING')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Wrap(spacing: 8, children: [
+                        FilledButton(onPressed: () => _approve(r), child: const Text('Valider')),
+                        OutlinedButton(
+                          onPressed: () => _reject(r),
+                          style: OutlinedButton.styleFrom(foregroundColor: EduColors.red),
+                          child: const Text('Refuser'),
+                        ),
+                      ]),
+                    ),
+                ]),
+              ),
+          ]),
+        ),
+      ),
     ]);
   }
 }

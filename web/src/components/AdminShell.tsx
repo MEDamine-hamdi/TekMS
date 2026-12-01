@@ -13,6 +13,7 @@ const nav: NavItem[] = [
   { href: "/admin/timetables", label: "Emplois du temps" },
   { href: "/admin/grades", label: "Notes" },
   { href: "/admin/academic/results", label: "Résultats et délibération" },
+  { href: "/admin/academic/retakes", label: "Rattrapage" },
   { href: "/admin/academic/baskets", label: "Paniers de matières" },
   { href: "/admin/academic/rules", label: "Règles académiques" },
   { href: "/admin/agents", label: "Administrateurs" },

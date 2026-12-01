@@ -18,6 +18,7 @@ const nav: NavItem[] = [
   { href: "/professor/exams", label: "Surveillance des examens" },
   { href: "/professor/tasks", label: "Mes tâches" },
   { href: "/professor/assistant", label: "Assistant IA" },
+  { href: "/professor/retakes", label: "Rattrapages" },
   { href: "/professor/notifications", label: "Notifications" },
   { href: "/professor/profile", label: "Mon profil" },
 ];

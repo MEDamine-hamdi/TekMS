@@ -278,7 +278,61 @@ public class AcademicResultsService {
 
     // ====================================================== the calculation inputs
 
+    public record Adjustment(String component, double value) {
+    }
+
+    /** The semester results of the class if the given retake grades replaced the examination component (see RetakeService). */
+    @Transactional(readOnly = true)
+    public Map<Long, SemesterResult> recalculateWithRetakes(Long classId, String semester, Map<Long, Map<Long, Adjustment>> adjustments) {
+        return compute(classId, semester(semester), adjustments).results();
+    }
+
+    private static List<GradeIn> adjust(Map<Long, Map<Long, Adjustment>> adjustments, Long studentId, Long subjectId,
+                                        Map<String, Double> weights, List<GradeIn> original) {
+        Adjustment a = adjustments.getOrDefault(studentId, Map.of()).get(subjectId);
+        if (a == null) {
+            return original;
+        }
+        List<GradeIn> out = new ArrayList<>();
+        boolean replaced = false;
+        for (GradeIn g : original) {
+            if (g.type().equals(a.component())) {
+                if (!replaced) {
+                    out.add(new GradeIn(g.type(), a.value()));
+                    replaced = true;
+                }
+            } else {
+                out.add(g);
+            }
+        }
+        if (replaced) {
+            return out;
+        }
+        // the subject has no such component: the retake grade stands for the whole subject
+        java.util.Set<String> types = new java.util.LinkedHashSet<>();
+        weights.forEach((k, v) -> {
+            if (v != null && v > 0) {
+                types.add(k);
+            }
+        });
+        if (types.isEmpty()) {
+            original.forEach(g -> types.add(g.type()));
+        }
+        if (types.isEmpty()) {
+            types.add(a.component());
+        }
+        List<GradeIn> all = new ArrayList<>();
+        for (String type : types) {
+            all.add(new GradeIn(type, a.value()));
+        }
+        return all;
+    }
+
     private Computation compute(Long classId, String semester) {
+        return compute(classId, semester, Map.of());
+    }
+
+    private Computation compute(Long classId, String semester, Map<Long, Map<Long, Adjustment>> adjustments) {
         SchoolClass c = schoolClass(classId);
         AcademicRules entity = rulesService.get();
         Rules rules = calcRules(entity);
@@ -327,7 +381,7 @@ public class AcademicResultsService {
                     }
                     subs.add(new SubjectIn(s.getId(), s.getName(), s.getCode(), bs.getCoefficient(), bs.getCredits(),
                             perSubject.getOrDefault(s.getId(), defaults),
-                            grades.getOrDefault(studentId, Map.of()).getOrDefault(s.getId(), List.of())));
+                            adjust(adjustments, studentId, s.getId(), perSubject.getOrDefault(s.getId(), defaults), grades.getOrDefault(studentId, Map.of()).getOrDefault(s.getId(), List.of()))));
                 }
                 subs.sort(Comparator.comparing(SubjectIn::name));
                 inputs.add(new BasketIn(b.getId(), b.getName(), b.getThresholdOverride() != null ? b.getThresholdOverride() : entity.getBasketThreshold(), subs));

@@ -9,6 +9,7 @@ const nav: NavItem[] = [
   { href: "/student/courses", label: "Mes cours" },
   { href: "/student/timetable", label: "Emploi du temps" },
   { href: "/student/results", label: "Mes résultats" },
+  { href: "/student/retakes", label: "Rattrapages" },
   { href: "/student/attendance", label: "Absences" },
   { href: "/student/certificates", label: "Certificats médicaux" },
   { href: "/student/elimination", label: "Seuil d'absences" },

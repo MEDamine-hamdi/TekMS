@@ -26,7 +26,7 @@ export const VERDICT: Record<string, { label: string; cls: string }> = {
   PENDING: { label: "En attente", cls: "bg-amber-100 text-amber-800" },
   COMPLETE: { label: "Complète", cls: "bg-emerald-100 text-emerald-700" },
 };
-export const TYPE_LABEL: Record<string, string> = { EXAM: "Examen", QUIZ: "Quiz", ASSIGNMENT: "Devoir", PROJECT: "Projet", PRACTICAL: "TP" };
+export const TYPE_LABEL: Record<string, string> = { EXAM: "Examen", QUIZ: "Quiz", ASSIGNMENT: "Devoir", PROJECT: "Projet", PRACTICAL: "TP", RETAKE: "Rattrapage" };
 export const ACTION_LABEL: Record<string, string> = { CALCULATED: "Calcul", SUBMITTED: "Soumis à la délibération", APPROVED: "Approuvé", REJECTED: "Refusé", PUBLISHED: "Publié", REOPENED: "Rouvert" };
 
 export const num = (v: number | null | undefined, d = 2) => (v === null || v === undefined ? "-" : v.toFixed(d));

@@ -98,6 +98,7 @@ List<NavDest> destinationsFor(String role) {
         NavDest('Tâches', Icons.assignment_outlined, () => const AdminTasksPage(), requires: 'TASKS_MANAGE'),
         NavDest('Notes', Icons.grade_outlined, () => const AdminGradesPage()),
         NavDest('Examens et surveillance', Icons.event_note_outlined, () => const AdminExamsPage(), requires: 'EXAMS_MANAGE'),
+        NavDest('Demandes de surveillance', Icons.how_to_reg_outlined, () => const AdminSupervisionRequestsPage(), requires: 'EXAMS_MANAGE'),
         NavDest('Administrateurs', Icons.admin_panel_settings_outlined, () => const UniversityAdminsPage(), requires: 'ACCOUNTS_MANAGE'),
         NavDest('Éliminations', Icons.person_remove_outlined, () => const AdminEliminationPage(), requires: 'ELIMINATION_MANAGE'),
         NavDest('Certificats médicaux', Icons.medical_information_outlined, () => const AdminCertificatesPage(), requires: 'CERTIFICATES_MANAGE'),
