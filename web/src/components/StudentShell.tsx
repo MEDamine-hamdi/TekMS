@@ -11,6 +11,8 @@ const nav: NavItem[] = [
   { href: "/student/results", label: "Mes résultats" },
   { href: "/student/retakes", label: "Rattrapages" },
   { href: "/student/annual", label: "Résultats annuels" },
+  { href: "/student/complaints", label: "Réclamations de notes" },
+  { href: "/student/history", label: "Historique académique" },
   { href: "/student/transcripts", label: "Relevés de notes" },
   { href: "/student/attendance", label: "Absences" },
   { href: "/student/certificates", label: "Certificats médicaux" },
