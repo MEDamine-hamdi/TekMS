@@ -15,6 +15,8 @@ const nav: NavItem[] = [
   { href: "/admin/academic/results", label: "Résultats et délibération" },
   { href: "/admin/academic/retakes", label: "Rattrapage" },
   { href: "/admin/academic/annual", label: "Résultats annuels" },
+  { href: "/admin/academic/progression", label: "Passage en année supérieure" },
+  { href: "/admin/academic/attendance-rules", label: "Absences et rattrapage" },
   { href: "/admin/academic/complaints", label: "Réclamations de notes" },
   { href: "/admin/academic/history", label: "Historique des étudiants" },
   { href: "/admin/academic/reports", label: "Rapports et relevés" },

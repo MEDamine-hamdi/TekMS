@@ -209,6 +209,7 @@ public class AnnualService {
         if (!"APPROVED".equals(set.getStatus()) && !"PUBLISHED".equals(set.getStatus())) {
             throw new ConflictException("Only approved or published results can be reopened");
         }
+        ProgressionGuard.assertNotLocked(classId);
         String was = set.getStatus();
         set.setStatus("CALCULATED");
         set.setNote("Rouvert : " + reason.trim());

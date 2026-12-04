@@ -95,6 +95,7 @@ public class RetakeService {
     private final AcademicResultsService academicResults;
     private final AcademicAuditService audit;
     private final NotificationService notifications;
+    private final AttendanceRestrictionService attendanceRestriction;
 
     // ====================================================== rules
 
@@ -218,6 +219,9 @@ public class RetakeService {
         int added = 0;
         for (StudentResult sr : studentResults.findByClassResultId(cr.getId())) {
             for (RetakeLogic.Candidate c : RetakeLogic.eligible(parse(sr.getDetails()), rr.getEligibility(), rr.getMaxSubjects())) {
+                if (attendanceRestriction.blocks(id, sr.getStudentId(), c.subjectId())) {
+                    continue;
+                }
                 String key = sr.getStudentId() + ":" + c.subjectId();
                 keep.add(key);
                 if (existing.containsKey(key)) {
