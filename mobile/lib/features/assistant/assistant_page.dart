@@ -6,7 +6,7 @@ import '../../core/models.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common.dart';
 
-/// TekMS AI assistant: /api/assistant/* (chat, chat-file, sessions, messages, scope-info).
+/// Tek-MS AI assistant: /api/assistant/* (chat, chat-file, sessions, messages, scope-info).
 class AssistantPage extends StatefulWidget {
   const AssistantPage({super.key});
   @override

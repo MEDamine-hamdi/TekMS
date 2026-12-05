@@ -406,7 +406,9 @@ class _StudentCertificatesPageState extends State<StudentCertificatesPage> {
       key: k,
       load: () async {
         final c = maps(await api.get('/api/student/certificates'));
-        final r = maps(await api.get('/api/student/retakes'));
+        // Tolerant: the same path may also serve the academic retake sessions (a map, not a list).
+        final rr = await api.get('/api/student/retakes');
+        final r = rr is List ? maps(rr) : <JMap>[];
         return (c, r);
       },
       builder: (context, data, reload) {

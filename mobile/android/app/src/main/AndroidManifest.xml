@@ -2,7 +2,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="TekMS"
+        android:label="Tek-MS"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -34,7 +34,7 @@ class NotificationService {
         const NotificationDetails(
           android: AndroidNotificationDetails(
             'edunex_main',
-            'TekMS',
+            'Tek-MS',
             channelDescription: 'Notifications and messages',
             importance: Importance.high,
             priority: Priority.high,

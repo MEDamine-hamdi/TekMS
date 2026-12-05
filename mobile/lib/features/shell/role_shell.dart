@@ -12,6 +12,7 @@ import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/common.dart';
+import '../academic/student_academic_pages.dart';
 import '../admin/admin_pages.dart';
 import '../admin/admin_pages2.dart';
 import '../assistant/assistant_page.dart';
@@ -58,6 +59,13 @@ List<NavDest> destinationsFor(String role) {
         NavDest('Mes examens', Icons.fact_check_outlined, () => const StudentExamsPage()),
         NavDest('Certificats médicaux', Icons.medical_information_outlined, () => const StudentCertificatesPage()),
         NavDest('Notes', Icons.grade_outlined, () => const StudentGradesPage()),
+        NavDest('Mes résultats', Icons.workspace_premium_outlined, () => const StudentResultsPage()),
+        NavDest('Résultats annuels', Icons.emoji_events_outlined, () => const StudentAnnualPage()),
+        NavDest('Rattrapages', Icons.event_repeat_outlined, () => const StudentAcademicRetakesPage()),
+        NavDest('Passage en année supérieure', Icons.trending_up_outlined, () => const StudentProgressionPage()),
+        NavDest('Relevés de notes', Icons.picture_as_pdf_outlined, () => const StudentTranscriptsPage()),
+        NavDest('Réclamations de notes', Icons.rate_review_outlined, () => const StudentComplaintsPage()),
+        NavDest('Historique académique', Icons.history_edu_outlined, () => const StudentAcademicHistoryPage()),
         NavDest('Mon stage', Icons.work_outline, () => const InternshipsMinePage()),
         NavDest('Documents de stage', Icons.upload_file_outlined, () => const StudentInternshipDocsPage()),
         NavDest('Demandes de documents', Icons.description_outlined, () => const RequestsPage()),
@@ -74,6 +82,7 @@ List<NavDest> destinationsFor(String role) {
         NavDest('Mes classes', Icons.groups_outlined, () => const ProfessorClassesPage()),
         NavDest('Assistant IA', Icons.auto_awesome_outlined, () => const TeacherAssistantPage()),
         NavDest('Mes tâches', Icons.assignment_outlined, () => const ProfessorTasksPage()),
+        NavDest('Rattrapages', Icons.event_repeat_outlined, () => const ProfessorRetakesPage()),
         NavDest('Stages et soutenances', Icons.work_outline, () => const InternshipsMinePage()),
         NavDest('Surveillance des examens', Icons.visibility_outlined, () => const ProfessorExamsPage()),
         NavDest('Saisie des notes', Icons.edit_note_outlined, () => const DelegatedGradesPage(), requires: 'GRADES_MANAGE'),
@@ -175,7 +184,7 @@ class _RoleShellState extends State<RoleShell> {
         final n = (r['unread'] as num?)?.toInt() ?? 0;
         if (mounted) setState(() => msgUnread = n);
         if (_prevMsg != null && n > _prevMsg!) {
-          await NotificationService.show(1000000, 'TekMS', tr('Vous avez un nouveau message'));
+          await NotificationService.show(1000000, 'Tek-MS', tr('Vous avez un nouveau message'));
         }
         _prevMsg = n;
       } catch (_) {}
@@ -197,7 +206,7 @@ class _RoleShellState extends State<RoleShell> {
       if (last != null) {
         final fresh = list.where((n) => n.id > last && !n.read).toList()..sort((a, b) => a.id.compareTo(b.id));
         for (final n in fresh.take(5)) {
-          await NotificationService.show(n.id, 'TekMS', n.message);
+          await NotificationService.show(n.id, 'Tek-MS', n.message);
         }
       }
       if (last == null || maxId > last) await prefs.setInt(key, maxId);
