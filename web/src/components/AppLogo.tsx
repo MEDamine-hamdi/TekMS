@@ -1,4 +1,4 @@
-/** The logo of the mobile app: gradient square with the school icon, then "TekMS". */
+/** The logo of the mobile app: gradient square with the school icon, then "Tek-MS". */
 export function AppLogo({ size = 36, withText = true }: { size?: number; withText?: boolean }) {
   return (
     <span className="inline-flex items-center">
@@ -12,7 +12,7 @@ export function AppLogo({ size = 36, withText = true }: { size?: number; withTex
       </span>
       {withText && (
         <span className="font-black text-slate-900" style={{ marginInlineStart: size * 0.3, fontSize: size * 0.58, letterSpacing: -0.5 }}>
-          TekMS
+          Tek-MS
         </span>
       )}
     </span>

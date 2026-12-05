@@ -8,7 +8,7 @@ export function WelcomePanel({ upcoming }: { upcoming: string[] }) {
   return (
     <>
       <h1 className="text-2xl font-extrabold tracking-tight">Bonjour {me.firstName}</h1>
-      <p className="mt-1 text-sm text-slate-500">Bienvenue sur TekMS.</p>
+      <p className="mt-1 text-sm text-slate-500">Bienvenue sur Tek-MS.</p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

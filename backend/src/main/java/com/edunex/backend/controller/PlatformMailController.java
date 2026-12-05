@@ -28,8 +28,8 @@ public class PlatformMailController {
         if (!mail.isConfigured()) {
             throw new BadRequestException("E-mail is not configured (Brevo API key and sender)");
         }
-        mail.enqueueDirect(request.to(), request.to(), "[TekMS] E-mail de test",
-                "<p>Bonjour, ceci est un e-mail de test envoyé depuis la plateforme TekMS.</p>");
+        mail.enqueueDirect(request.to(), request.to(), "[Tek-MS] E-mail de test",
+                "<p>Bonjour, ceci est un e-mail de test envoyé depuis la plateforme Tek-MS.</p>");
         return Map.of("status", "queued");
     }
 }

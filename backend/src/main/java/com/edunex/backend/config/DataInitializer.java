@@ -36,7 +36,7 @@ public class DataInitializer implements CommandLineRunner {
                 "ROLE_STUDENT", "University student",
                 "ROLE_PROFESSOR", "University professor",
                 "ROLE_ADMIN_AGENT", "University administration agent",
-                "ROLE_PLATFORM_ADMIN", "TekMS platform administrator"
+                "ROLE_PLATFORM_ADMIN", "Tek-MS platform administrator"
         );
 
         roles.forEach((name, description) -> {

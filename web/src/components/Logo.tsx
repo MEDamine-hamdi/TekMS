@@ -14,7 +14,7 @@ export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
         <path d="M11 22v9c0 3.5 5.8 7 13 7s13-3.5 13-7v-9l-13 6-13-6Z" fill="url(#edunex-logo)" opacity=".85" />
         <path d="M43 17v12" stroke="url(#edunex-logo)" strokeWidth="3" strokeLinecap="round" />
       </svg>
-      <span className={`${text} font-extrabold tracking-tight text-slate-900`}>TekMS</span>
+      <span className={`${text} font-extrabold tracking-tight text-slate-900`}>Tek-MS</span>
     </div>
   );
 }

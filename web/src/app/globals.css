@@ -164,7 +164,7 @@ body {
 [data-icon="eye"] { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E"); }
 
 /* ===== APP LOOK ===== */
-/* Phones and tablets: same look as the TekMS mobile app (Material 3: flat cards of radius 16, 48 px controls of radius 12). */
+/* Phones and tablets: same look as the Tek-MS mobile app (Material 3: flat cards of radius 16, 48 px controls of radius 12). */
 @media (max-width: 1023.98px) {
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 

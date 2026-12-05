@@ -1,4 +1,4 @@
-# TekMS: deployment and operations runbook
+# Tek-MS: deployment and operations runbook
 
 ## How the pieces fit
 

@@ -48,7 +48,7 @@ public class AccountCredentialsService {
 
         String base = publicUrl.endsWith("/") ? publicUrl.substring(0, publicUrl.length() - 1) : publicUrl;
         mail.enqueueDirect(user.getEmail(), user.getFirstName() + " " + user.getLastName(),
-                "[TekMS] Vos identifiants de connexion",
+                "[Tek-MS] Vos identifiants de connexion",
                 MailTemplates.credentials(user.getFirstName(), user.getEmail(), temporary, base + "/login", days));
     }
 

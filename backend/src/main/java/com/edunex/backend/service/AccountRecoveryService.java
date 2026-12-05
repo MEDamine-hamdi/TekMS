@@ -63,9 +63,9 @@ public class AccountRecoveryService {
         }
         tokens.deleteUnused(u.getId(), RESET);
         String raw = save(u.getId(), RESET, null, Duration.ofMinutes(30));
-        mail.enqueueDirect(u.getEmail(), name(u), "[TekMS] Réinitialisation de votre mot de passe",
+        mail.enqueueDirect(u.getEmail(), name(u), "[Tek-MS] Réinitialisation de votre mot de passe",
                 MailTemplates.action(u.getFirstName(), "Réinitialisation du mot de passe",
-                        "Vous avez demandé à réinitialiser votre mot de passe TekMS. Ce lien est valable 30 minutes et ne peut servir qu'une seule fois.",
+                        "Vous avez demandé à réinitialiser votre mot de passe Tek-MS. Ce lien est valable 30 minutes et ne peut servir qu'une seule fois.",
                         "Choisir un nouveau mot de passe", base() + "/reset-password?token=" + raw,
                         "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : votre mot de passe ne change pas."));
     }
@@ -83,9 +83,9 @@ public class AccountRecoveryService {
         u.setMustChangePassword(false);
         revocation.invalidate(u.getEmail());
         throttle.reset("login:" + u.getEmail().toLowerCase(Locale.ROOT));
-        mail.enqueueDirect(u.getEmail(), name(u), "[TekMS] Votre mot de passe a été modifié",
+        mail.enqueueDirect(u.getEmail(), name(u), "[Tek-MS] Votre mot de passe a été modifié",
                 MailTemplates.action(u.getFirstName(), "Mot de passe modifié",
-                        "Le mot de passe de votre compte TekMS vient d'être modifié.",
+                        "Le mot de passe de votre compte Tek-MS vient d'être modifié.",
                         null, null,
                         "Si ce n'est pas vous, contactez immédiatement l'administration de votre établissement."));
     }
@@ -114,12 +114,12 @@ public class AccountRecoveryService {
         }
         tokens.deleteUnused(u.getId(), CHANGE);
         String raw = save(u.getId(), CHANGE, newEmail, Duration.ofMinutes(60));
-        mail.enqueueDirect(newEmail, name(u), "[TekMS] Confirmez votre nouvelle adresse e-mail",
+        mail.enqueueDirect(newEmail, name(u), "[Tek-MS] Confirmez votre nouvelle adresse e-mail",
                 MailTemplates.action(u.getFirstName(), "Confirmez votre adresse e-mail",
-                        "Vous avez demandé à utiliser cette adresse pour votre compte TekMS. Confirmez-la avec le bouton ci-dessous : le lien est valable 60 minutes.",
+                        "Vous avez demandé à utiliser cette adresse pour votre compte Tek-MS. Confirmez-la avec le bouton ci-dessous : le lien est valable 60 minutes.",
                         "Confirmer mon adresse", base() + "/confirm-email?token=" + raw,
                         "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."));
-        mail.enqueueDirect(u.getEmail(), name(u), "[TekMS] Demande de changement d'adresse e-mail",
+        mail.enqueueDirect(u.getEmail(), name(u), "[Tek-MS] Demande de changement d'adresse e-mail",
                 MailTemplates.action(u.getFirstName(), "Changement d'adresse e-mail demandé",
                         "Une demande de changement d'adresse e-mail a été faite sur votre compte. Votre adresse ne change qu'après confirmation depuis la nouvelle boîte mail.",
                         null, null,
@@ -141,9 +141,9 @@ public class AccountRecoveryService {
         u.setEmail(newEmail);
         revocation.invalidate(old);
         revocation.invalidate(newEmail);
-        mail.enqueueDirect(old, name(u), "[TekMS] Votre adresse e-mail a été modifiée",
+        mail.enqueueDirect(old, name(u), "[Tek-MS] Votre adresse e-mail a été modifiée",
                 MailTemplates.action(u.getFirstName(), "Adresse e-mail modifiée",
-                        "L'adresse e-mail de votre compte TekMS est maintenant " + newEmail + ".",
+                        "L'adresse e-mail de votre compte Tek-MS est maintenant " + newEmail + ".",
                         null, null,
                         "Si ce n'est pas vous, contactez immédiatement l'administration de votre établissement."));
     }

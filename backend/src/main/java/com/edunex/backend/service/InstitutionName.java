@@ -12,7 +12,7 @@ public class InstitutionName {
 
     private final JdbcTemplate jdbc;
 
-    @Value("${app.institution-name:TekMS}")
+    @Value("${app.institution-name:Tek-MS}")
     private String fallback;
 
     public String get() {

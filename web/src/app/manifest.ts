@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "TekMS",
-    short_name: "TekMS",
+    name: "Tek-MS",
+    short_name: "Tek-MS",
     description: "La plateforme de votre établissement",
     start_url: "/",
     scope: "/",

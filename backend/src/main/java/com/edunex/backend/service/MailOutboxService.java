@@ -67,7 +67,7 @@ public class MailOutboxService {
                 continue;
             }
             String title = titleFor(n.getType());
-            rows.add(row(u.getEmail(), u.getFirstName() + " " + u.getLastName(), "[TekMS] " + title,
+            rows.add(row(u.getEmail(), u.getFirstName() + " " + u.getLastName(), "[Tek-MS] " + title,
                     MailTemplates.notification(u.getFirstName(), title, n.getMessage(), publicUrl + pathFor(u, n.getType()))));
         }
         outbox.saveAll(rows);

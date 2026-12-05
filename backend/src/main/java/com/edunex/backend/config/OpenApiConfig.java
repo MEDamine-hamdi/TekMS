@@ -9,8 +9,8 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @OpenAPIDefinition(
-        info = @Info(title = "TekMS API", version = "1.0",
-                description = "API of the TekMS university platform. Log in with POST /api/auth/login, then use Authorize."),
+        info = @Info(title = "Tek-MS API", version = "1.0",
+                description = "API of the Tek-MS university platform. Log in with POST /api/auth/login, then use Authorize."),
         security = @SecurityRequirement(name = "bearerAuth"))
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 public class OpenApiConfig {
